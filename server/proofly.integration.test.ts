@@ -6,6 +6,8 @@ import express from 'express';
 import {
   closeDatabase,
   DEFAULT_TENANT_ID,
+  ensureProoflyPermissions,
+  getPool,
   initializeDatabase,
   query,
   queryOne,
@@ -13,18 +15,22 @@ import {
 import { createSessionToken, hashPassword } from './auth.ts';
 import { apiRouter } from './routes.ts';
 import { getDhakaDateString } from '../src/shared/crmRules.ts';
+import { assertSafeTestDatabaseUrl, cleanupIntegrationTestRecords } from './testDbGuard.ts';
 
-const TEST_DB_URL = (process.env.TEST_DATABASE_URL || process.env.DATABASE_URL || '').trim();
+const TEST_DB_URL = (process.env.TEST_DATABASE_URL || '').trim();
 
 if (!TEST_DB_URL) {
   test('Proofly + CRM PostgreSQL integration suite', {
-    skip: 'TEST_DATABASE_URL or DATABASE_URL is not configured; skipping live PostgreSQL integration tests.',
+    skip: 'TEST_DATABASE_URL is not configured; integration tests require a dedicated test database (DATABASE_URL fallback is disabled).',
   }, () => {});
 } else {
-  // Ensure db.ts uses the resolved test URL when TEST_DATABASE_URL is passed
-  if (!process.env.DATABASE_URL) {
-    process.env.DATABASE_URL = TEST_DB_URL;
-  }
+  const safeTestDbUrl = assertSafeTestDatabaseUrl(
+    TEST_DB_URL,
+    process.env.DATABASE_URL,
+    process.env.NODE_ENV
+  );
+  // Point db.ts strictly to the validated TEST_DATABASE_URL within the test process
+  process.env.DATABASE_URL = safeTestDbUrl;
 
   let server: http.Server | null = null;
   let baseUrl = '';
@@ -105,10 +111,12 @@ if (!TEST_DB_URL) {
     baseUrl = `http://127.0.0.1:${addr.port}/api`;
 
     const suffix = crypto.randomUUID().slice(0, 8);
+    const companyName = `PG Integration Co ${suffix}`;
     const adminId = crypto.randomUUID();
     const managerId = crypto.randomUUID();
     const empAId = crypto.randomUUID();
     const empBId = crypto.randomUUID();
+    const createdCompanyIds: string[] = [];
     const createdLeadIds: string[] = [];
     const createdTaskIds: string[] = [];
     const createdScheduleIds: string[] = [];
@@ -138,7 +146,7 @@ if (!TEST_DB_URL) {
           method: 'POST',
           token: managerToken,
           body: {
-            companyName: `PG Integration Co ${suffix}`,
+            companyName,
             title: `Website Redesign ${suffix}`,
             contactPerson: 'Karim Uddin',
             phoneNumber: `0179${Math.floor(1000000 + Math.random() * 8999999)}`,
@@ -149,6 +157,9 @@ if (!TEST_DB_URL) {
         assert.equal(createLeadRes.status, 201);
         const leadId = createLeadRes.data.id;
         createdLeadIds.push(leadId);
+        if (createLeadRes.data.companyId) {
+          createdCompanyIds.push(createLeadRes.data.companyId);
+        }
 
         const activityRes = await apiRequest('/activities', {
           method: 'POST',
@@ -437,29 +448,118 @@ if (!TEST_DB_URL) {
         assert.equal(metrics.attendanceDays, 1.5);
         assert.equal(metrics.attendancePercentage, 37.5);
       });
+
+      await t.test('Proofly permissions: fresh DB initialization, post-import backfill, idempotency, and override preservation', async () => {
+        // 1. Fresh DB initialization ensures default tenant has 18 proofly.* permissions per role
+        const defaultCounts = await query<{ name: string; cnt: string }>(
+          `SELECT r.name, COUNT(p.id)::text AS cnt
+           FROM roles r
+           LEFT JOIN permissions p ON p.role_id = r.id AND p.permission_key LIKE 'proofly.%'
+           WHERE r.tenant_id = $1 AND r.name IN ('ADMIN', 'MANAGER', 'EMPLOYEE')
+           GROUP BY r.id, r.name`,
+          [DEFAULT_TENANT_ID]
+        );
+        assert.equal(defaultCounts.rows.length, 3);
+        for (const row of defaultCounts.rows) {
+          assert.equal(Number(row.cnt), 18);
+        }
+
+        // 2. Simulate legacy SQLite import into an isolated tenant AFTER 002_proofly_schema.sql ran
+        const tempTenantId = crypto.randomUUID();
+        const roleAdmin = crypto.randomUUID();
+        const roleManager = crypto.randomUUID();
+        const roleEmployee = crypto.randomUUID();
+        try {
+          await query(
+            `INSERT INTO tenants (
+               id, name, tagline, founder_name, email, phone_primary, phone_secondary,
+               website, address, logo_path
+             ) VALUES ($1, 'Backfill Test Co', 'Tagline', 'Founder', 'test@example.com', '01700000000', '', 'https://example.com', 'Dhaka', '')`,
+            [tempTenantId]
+          );
+
+          for (const [rid, rname] of [
+            [roleAdmin, 'ADMIN'],
+            [roleManager, 'MANAGER'],
+            [roleEmployee, 'EMPLOYEE'],
+          ] as const) {
+            await query(
+              `INSERT INTO roles (id, tenant_id, name, description) VALUES ($1, $2, $3, $4)`,
+              [rid, tempTenantId, rname, `${rname} role`]
+            );
+            for (const crmKey of ['leads.view_all', 'leads.assign', 'team.manage', 'settings.manage', 'audit.view']) {
+              const allowed = rname === 'ADMIN' || (rname === 'EMPLOYEE' && crmKey === 'leads.view_all');
+              await query(
+                `INSERT INTO permissions (id, tenant_id, role_id, permission_key, allowed) VALUES ($1, $2, $3, $4, $5)`,
+                [crypto.randomUUID(), tempTenantId, rid, crmKey, allowed]
+              );
+            }
+          }
+
+          // Existing custom Proofly override on MANAGER before backfill
+          await query(
+            `INSERT INTO permissions (id, tenant_id, role_id, permission_key, allowed)
+             VALUES ($1, $2, $3, 'proofly.schedule.manage', TRUE)`,
+            [crypto.randomUUID(), tempTenantId, roleManager]
+          );
+
+          // Backfill missing Proofly permissions
+          const insertedFirst = await ensureProoflyPermissions(getPool());
+          assert.equal(insertedFirst, 53);
+
+          // Idempotency: second execution inserts 0 new rows
+          const insertedSecond = await ensureProoflyPermissions(getPool());
+          assert.equal(insertedSecond, 0);
+
+          // Verify 18 proofly.* + 5 CRM = 23 per role and overrides remained untouched
+          const roleSummary = await query<{
+            name: string;
+            proofly_cnt: string;
+            crm_cnt: string;
+          }>(
+            `SELECT r.name,
+                    COUNT(p.id) FILTER (WHERE p.permission_key LIKE 'proofly.%')::text AS proofly_cnt,
+                    COUNT(p.id) FILTER (WHERE p.permission_key NOT LIKE 'proofly.%')::text AS crm_cnt
+             FROM roles r
+             JOIN permissions p ON p.role_id = r.id
+             WHERE r.tenant_id = $1
+             GROUP BY r.id, r.name`,
+            [tempTenantId]
+          );
+          assert.equal(roleSummary.rows.length, 3);
+          for (const row of roleSummary.rows) {
+            assert.equal(Number(row.proofly_cnt), 18);
+            assert.equal(Number(row.crm_cnt), 5);
+          }
+
+          const empCrmOverride = await queryOne<{ allowed: boolean }>(
+            `SELECT allowed FROM permissions WHERE role_id = $1 AND permission_key = 'leads.view_all'`,
+            [roleEmployee]
+          );
+          assert.equal(empCrmOverride?.allowed, true);
+
+          const mgrProoflyOverride = await queryOne<{ allowed: boolean }>(
+            `SELECT allowed FROM permissions WHERE role_id = $1 AND permission_key = 'proofly.schedule.manage'`,
+            [roleManager]
+          );
+          assert.equal(mgrProoflyOverride?.allowed, true);
+        } finally {
+          await query(`DELETE FROM permissions WHERE tenant_id = $1`, [tempTenantId]);
+          await query(`DELETE FROM roles WHERE tenant_id = $1`, [tempTenantId]);
+          await query(`DELETE FROM tenants WHERE id = $1`, [tempTenantId]);
+        }
+      });
     } finally {
-      // Clean up synthetic test records
-      if (createdTaskIds.length > 0) {
-        await query(`DELETE FROM tasks WHERE id = ANY($1::uuid[])`, [createdTaskIds]);
-      }
-      if (createdLeadIds.length > 0) {
-        await query(`DELETE FROM leads WHERE id = ANY($1::uuid[])`, [createdLeadIds]);
-      }
-      if (createdScheduleIds.length > 0) {
-        await query(`DELETE FROM office_schedules WHERE id = ANY($1::uuid[])`, [createdScheduleIds]);
-      }
-      await query(`DELETE FROM attendance_records WHERE user_id = ANY($1::uuid[])`, [
-        [adminId, managerId, empAId, empBId],
-      ]);
-      await query(`DELETE FROM notifications WHERE user_id = ANY($1::uuid[])`, [
-        [adminId, managerId, empAId, empBId],
-      ]);
-      await query(`DELETE FROM audit_logs WHERE actor_id = ANY($1::uuid[])`, [
-        [adminId, managerId, empAId, empBId],
-      ]);
-      await query(`DELETE FROM users WHERE id = ANY($1::uuid[])`, [
-        [adminId, managerId, empAId, empBId],
-      ]);
+      // Clean up all synthetic test records in strict child-before-parent FK order
+      await cleanupIntegrationTestRecords(getPool(), {
+        tenantId: DEFAULT_TENANT_ID,
+        userIds: [adminId, managerId, empAId, empBId],
+        leadIds: createdLeadIds,
+        companyIds: createdCompanyIds,
+        companyNames: [companyName],
+        taskIds: createdTaskIds,
+        scheduleIds: createdScheduleIds,
+      });
 
       if (server) {
         await new Promise<void>((resolve) => server!.close(() => resolve()));

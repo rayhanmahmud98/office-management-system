@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
+import { ensureProoflyPermissions } from './prooflyPermissions.ts';
 import { seedInitialData } from './seed.ts';
+
+export { ensureProoflyPermissions };
 
 const { Pool, types } = pg;
 
@@ -183,6 +186,7 @@ export async function initializeDatabase(): Promise<void> {
     if (process.env.AUTO_SEED_DEMO !== 'false') {
       await seedInitialData();
     }
+    await ensureProoflyPermissions(pool);
     dbState.connected = true;
     dbState.error = null;
   } catch (err: any) {
