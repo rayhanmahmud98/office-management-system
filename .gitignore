@@ -5,4 +5,5 @@ build/
 .env.*
 !.env.example
 coverage/
+backups/
 *.log

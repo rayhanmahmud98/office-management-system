@@ -4,7 +4,7 @@ import type {
   Lead,
   LeadStatus,
   WhatsAppAvailability,
-} from './types';
+} from './types.ts';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -238,10 +238,14 @@ export function sanitizeExternalUrl(url: string | null | undefined): string | nu
   if (!url) return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
+  // Reject explicit URI schemes other than http(s) (e.g. file:, javascript:, data:, vbscript:, ftp:)
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:(?:\/\/|[^\d])/.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    return null;
+  }
   const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     const parsed = new URL(withProto);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && Boolean(parsed.hostname)) {
       return parsed.toString();
     }
     return null;

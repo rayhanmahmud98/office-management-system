@@ -12,15 +12,21 @@ export interface CurrentUser {
   avatarColor: string;
 }
 
+interface AuthCounters {
+  unreadNotifications: number;
+  actionableFollowups: number;
+  pendingProofReviews: number;
+  pendingTasks: number;
+}
+
 interface AuthContextValue {
   user: CurrentUser | null;
   tenant: Tenant | null;
   initialized: boolean;
+  databaseReady: boolean;
+  databaseError: string | null;
   loading: boolean;
-  counters: {
-    unreadNotifications: number;
-    actionableFollowups: number;
-  };
+  counters: AuthCounters;
   login: (email: string, password: string) => Promise<void>;
   setupWorkspace: (password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -33,10 +39,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [initialized, setInitialized] = useState<boolean>(true);
+  const [databaseReady, setDatabaseReady] = useState<boolean>(true);
+  const [databaseError, setDatabaseError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [counters, setCounters] = useState({
+  const [counters, setCounters] = useState<AuthCounters>({
     unreadNotifications: 0,
     actionableFollowups: 0,
+    pendingProofReviews: 0,
+    pendingTasks: 0,
   });
 
   const refreshSession = useCallback(async () => {
@@ -45,8 +55,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         initialized: boolean;
         authenticated?: boolean;
         tenant: Tenant | null;
+        database?: { configured: boolean; connected: boolean; error: string | null };
       }>('/auth/status');
+
       setInitialized(status.initialized);
+      if (status.database) {
+        setDatabaseReady(Boolean(status.database.configured && status.database.connected));
+        setDatabaseError(status.database.error || null);
+      }
       if (status.tenant) setTenant(status.tenant);
 
       if (!status.authenticated) {
@@ -58,11 +74,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const me = await apiFetch<{
           user: CurrentUser;
           tenant: Tenant;
-          counters: { unreadNotifications: number; actionableFollowups: number };
+          counters: AuthCounters;
         }>('/auth/me');
         setUser(me.user);
         setTenant(me.tenant);
-        setCounters(me.counters);
+        setCounters({
+          unreadNotifications: me.counters?.unreadNotifications ?? 0,
+          actionableFollowups: me.counters?.actionableFollowups ?? 0,
+          pendingProofReviews: me.counters?.pendingProofReviews ?? 0,
+          pendingTasks: me.counters?.pendingTasks ?? 0,
+        });
       } catch {
         setUser(null);
       }
@@ -121,6 +142,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         tenant,
         initialized,
+        databaseReady,
+        databaseError,
         loading,
         counters,
         login,

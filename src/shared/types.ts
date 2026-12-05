@@ -167,12 +167,163 @@ export interface NotificationItem {
     | 'Lead Reassigned'
     | 'Status Changed'
     | 'Meeting Scheduled'
-    | 'Task Assigned';
+    | 'Task Assigned'
+    | 'Task Reassigned'
+    | 'Proof Submitted'
+    | 'Proof Approved'
+    | 'Proof Rejected'
+    | 'Attendance Corrected'
+    | 'Office Schedule Updated';
   title: string;
   message: string;
   leadId: string | null;
+  taskId?: string | null;
   isRead: boolean;
   createdAt: string;
+}
+
+export type TaskStatus =
+  | 'PENDING'
+  | 'IN_PROGRESS'
+  | 'SUBMITTED'
+  | 'COMPLETED'
+  | 'REJECTED'
+  | 'CANCELLED';
+
+export type ProofSubmissionType = 'PROOF_URL' | 'COMPLETION_REQUEST';
+export type ProofSubmissionStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'HALF_DAY' | 'ABSENT' | 'LEAVE';
+
+export interface ProofSubmission {
+  id: string;
+  tenantId: string;
+  taskId: string;
+  attemptNumber: number;
+  previousSubmissionId: string | null;
+  submissionType: ProofSubmissionType;
+  submittedBy: string;
+  submittedByName?: string;
+  proofUrl: string | null;
+  submissionNote: string;
+  status: ProofSubmissionStatus;
+  submittedAt: string;
+  reviewedBy: string | null;
+  reviewedByName?: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  reviewNote: string | null;
+  taskTitle?: string;
+  taskRequiresProof?: boolean;
+}
+
+export interface TaskAssignment {
+  id: string;
+  tenantId: string;
+  taskId: string;
+  assignedTo: string;
+  assignedToName?: string;
+  assignedBy: string;
+  assignedByName?: string;
+  assignedAt: string;
+  unassignedAt: string | null;
+  reassignmentReason: string | null;
+}
+
+export interface TaskItem {
+  id: string;
+  tenantId: string;
+  leadId: string | null;
+  leadTitle?: string | null;
+  companyName?: string | null;
+  assignedTo: string;
+  assignedEmployeeName?: string;
+  createdBy: string | null;
+  createdByName?: string | null;
+  title: string;
+  description: string;
+  priority: LeadPriority;
+  dueDate: string | null;
+  status: TaskStatus;
+  requiresProof: boolean;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  latestSubmission?: ProofSubmission | null;
+  isOverdue?: boolean;
+}
+
+export interface OfficeScheduleDay {
+  dayOfWeek: number; // 0=Sunday .. 5=Friday .. 6=Saturday
+  isWorkingDay: boolean;
+  startTime: string | null; // HH:MM
+  endTime: string | null; // HH:MM
+  lateGraceMinutes: number;
+  halfDayCutoffTime: string | null; // HH:MM
+  minHalfDayMinutes: number | null;
+}
+
+export interface OfficeSchedule {
+  id: string;
+  tenantId: string;
+  versionNumber: number;
+  effectiveFromDate: string;
+  changeReason: string;
+  createdBy: string;
+  createdByName?: string;
+  createdAt: string;
+  days: OfficeScheduleDay[];
+}
+
+export interface AttendanceCorrection {
+  id: string;
+  tenantId: string;
+  attendanceId: string;
+  previousStatus: AttendanceStatus | null;
+  newStatus: AttendanceStatus;
+  previousNote: string | null;
+  newNote: string;
+  correctedBy: string;
+  correctedByName?: string;
+  reason: string;
+  correctedAt: string;
+}
+
+export interface AttendanceRecord {
+  id: string;
+  tenantId: string;
+  userId: string;
+  userName?: string;
+  attendanceDate: string;
+  status: AttendanceStatus;
+  checkedInAt: string | null;
+  checkedOutAt: string | null;
+  scheduleId: string | null;
+  scheduleSnapshot: Record<string, unknown>;
+  source: 'SELF' | 'ADMIN_ENTRY' | 'ADMIN_CORRECTION';
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+  corrections?: AttendanceCorrection[];
+}
+
+export interface ProoflyPerformanceUserMetrics {
+  userId: string;
+  userName: string;
+  role: UserRole;
+  designation: string;
+  isActive: boolean;
+  tasksAssigned: number;
+  tasksCompleted: number;
+  tasksOverdue: number;
+  proofsSubmitted: number;
+  proofsApproved: number;
+  proofsRejected: number;
+  attendanceDays: number;
+  scheduledWorkingDays: number;
+  approvedLeaveDays: number;
+  eligibleWorkingDays: number;
+  attendancePercentage: number;
 }
 
 export interface AuditLog {

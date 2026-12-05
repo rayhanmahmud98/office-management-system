@@ -7,7 +7,7 @@ import type { NotificationItem } from '../shared/types';
 import type { NavKey } from '../components/Layout';
 
 export function NotificationsPage({ onNavigate }: { onNavigate: (nav: NavKey, paramId?: string) => void }) {
-  const { refreshSession } = useAuth();
+  const { user, refreshSession } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,6 +30,22 @@ export function NotificationsPage({ onNavigate }: { onNavigate: (nav: NavKey, pa
       await apiFetch(`/notifications/${n.id}/read`, { method: 'PATCH' });
       await load();
       await refreshSession();
+    }
+    if (n.taskId) {
+      if (n.type === 'Proof Submitted' && user?.role !== 'EMPLOYEE') {
+        onNavigate('proofly-reviews');
+      } else {
+        onNavigate('proofly-tasks', n.taskId);
+      }
+      return;
+    }
+    if (n.type === 'Attendance Corrected') {
+      onNavigate('proofly-attendance');
+      return;
+    }
+    if (n.type === 'Office Schedule Updated') {
+      onNavigate('proofly-settings');
+      return;
     }
     if (n.leadId) onNavigate('lead-profile', n.leadId);
   };

@@ -397,11 +397,11 @@ export function SettingsPage() {
           <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="font-display font-bold text-base text-[#111827]">
-                Local Sandbox Storage &amp; Tenant Backup
+                PostgreSQL Database &amp; Tenant Backup
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
-                Current runtime persists to local SQLite (`data/leadflow.db`) with a Laravel /
-                PostgreSQL-compatible UUID multi-tenant schema.
+                Current runtime persists to PostgreSQL (configured via DATABASE_URL) with a UUID
+                multi-tenant schema covering LeadFlow CRM and the Proofly module.
               </p>
             </div>
             {isAdmin && (

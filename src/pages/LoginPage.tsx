@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Globe, Lock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Globe, Lock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from '../components/BrandLogo';
 
 export function LoginPage() {
-  const { initialized, tenant, login, setupWorkspace } = useAuth();
+  const { initialized, databaseReady, databaseError, tenant, login, setupWorkspace } = useAuth();
   const [email, setEmail] = useState('admin@itsolutionandservice.com');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -71,12 +71,11 @@ export function LoginPage() {
               {tenant?.tagline || 'YOUR GROWTH, OUR MISSION'}
             </p>
             <h2 className="mt-3 text-3xl font-display font-bold leading-tight text-white">
-              Enterprise Lead, Follow-up &amp; Sales Pipeline Platform
+              Enterprise CRM, Proof Verification &amp; Workforce Operations Platform
             </h2>
             <p className="mt-4 text-sm text-slate-300 leading-relaxed max-w-md">
-              Built for IT Solution &amp; Service to manage business opportunities across multiple
-              services, enforce WhatsApp availability tracking, preserve discussion timelines, and
-              monitor team conversion performance in BDT.
+              Built for IT Solution &amp; Service to manage client leads, sales pipelines, Proofly
+              task execution, proof verification workflows, daily attendance, and team KPIs.
             </p>
           </div>
         </div>
@@ -112,17 +111,38 @@ export function LoginPage() {
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs">
           <div className="mb-6">
             <span className="inline-block px-2.5 py-1 rounded bg-[#F5F2E8] text-[#111827] border border-[#B8AD89]/40 text-xs font-medium">
-              Local Sandbox Mode · Demo Data Included
+              PostgreSQL · LeadFlow CRM + Proofly
             </span>
             <h2 className="mt-3 text-xl font-display font-bold text-[#111827]">
-              {initialized ? 'Sign in to LeadFlow CRM' : 'Initial Workspace Setup'}
+              {!databaseReady
+                ? 'PostgreSQL Connection Required'
+                : initialized
+                ? 'Sign in to LeadFlow CRM'
+                : 'Initial Workspace Setup'}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              {initialized
+              {!databaseReady
+                ? 'Configure your PostgreSQL DATABASE_URL environment variable and run database migrations to activate authentication.'
+                : initialized
                 ? 'Authenticate with your IT Solution & Service team credentials.'
-                : 'Claim the Admin workspace password to activate your local CRM database and sample team accounts.'}
+                : 'Claim the Admin workspace password to activate your PostgreSQL CRM database and team accounts.'}
             </p>
           </div>
+
+          {!databaseReady && (
+            <div
+              role="alert"
+              className="mb-4 p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5"
+            >
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>PostgreSQL is not configured or unreachable</span>
+              </div>
+              <p className="text-amber-800 leading-relaxed">
+                {databaseError || 'Set DATABASE_URL in your environment, run `npm run db:migrate`, and restart the server.'}
+              </p>
+            </div>
+          )}
 
           {error && (
             <div
@@ -159,10 +179,11 @@ export function LoginPage() {
                     type="password"
                     required
                     minLength={8}
+                    disabled={!databaseReady}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Choose a strong password"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0]"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0] disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -178,25 +199,25 @@ export function LoginPage() {
                     type="password"
                     required
                     minLength={8}
+                    disabled={!databaseReady}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0]"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0] disabled:opacity-60"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !databaseReady}
                 className="w-full py-2.5 px-4 rounded-lg bg-[#079FE0] hover:bg-[#0689C2] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Initializing Workspace...' : 'Claim Admin & Launch CRM'}
               </button>
               <p className="text-[11px] text-slate-500 leading-relaxed">
                 This one-time setup hashes your chosen password with scrypt and applies it to the
-                sample accounts (Admin User, Manager User, Asif, Rahim) so you can test role-based
-                visibility immediately.
+                initial accounts so your team can sign in securely.
               </p>
             </form>
           ) : (
@@ -209,9 +230,10 @@ export function LoginPage() {
                   id="login-email"
                   type="email"
                   required
+                  disabled={!databaseReady}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0]"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0] disabled:opacity-60"
                 />
               </div>
 
@@ -223,16 +245,17 @@ export function LoginPage() {
                   id="login-password"
                   type="password"
                   required
+                  disabled={!databaseReady}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0]"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F3F4F6] border border-slate-200 text-sm focus:outline-none focus:bg-white focus:border-[#079FE0] disabled:opacity-60"
                 />
               </div>
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !databaseReady}
                 className="w-full py-2.5 px-4 rounded-lg bg-[#079FE0] hover:bg-[#0689C2] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Signing in...' : 'Sign In'}

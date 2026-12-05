@@ -3,13 +3,13 @@ import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { createServer as createViteServer } from 'vite';
-import { initializeDatabase } from './server/db';
-import { apiRouter } from './server/routes';
+import { closeDatabase, initializeDatabase } from './server/db.ts';
+import { apiRouter } from './server/routes.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 
 async function startServer() {
-  initializeDatabase();
+  await initializeDatabase();
 
   const app = express();
   app.set('trust proxy', 1);
@@ -33,9 +33,35 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.use(
+    (
+      err: unknown,
+      req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      console.error('[Server Unhandled Error]', err);
+      if (res.headersSent) return;
+      if (req.path.startsWith('/api')) {
+        res.status(500).json({ error: 'Internal server error.' });
+        return;
+      }
+      res.status(500).send('Internal server error.');
+    }
+  );
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`LeadFlow CRM server running on http://localhost:${PORT}`);
   });
+
+  const shutdown = async () => {
+    server.close(async () => {
+      await closeDatabase();
+      process.exit(0);
+    });
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 startServer().catch((err) => {

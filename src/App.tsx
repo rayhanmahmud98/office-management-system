@@ -18,6 +18,11 @@ import { ImportExportPage } from './pages/ImportExportPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { UserProfilePage } from './pages/UserProfilePage';
+import { ProoflyTasksPage } from './pages/ProoflyTasksPage';
+import { ProoflyReviewsPage } from './pages/ProoflyReviewsPage';
+import { ProoflyAttendancePage } from './pages/ProoflyAttendancePage';
+import { ProoflyReportsPage } from './pages/ProoflyReportsPage';
+import { ProoflySettingsPage } from './pages/ProoflySettingsPage';
 import type { Lead } from './shared/types';
 
 function AuthenticatedWorkspace() {
@@ -113,6 +118,18 @@ function AuthenticatedWorkspace() {
         {activeNav === 'notifications' && <NotificationsPage onNavigate={navigate} />}
         {activeNav === 'settings' && <SettingsPage />}
         {activeNav === 'profile' && <UserProfilePage />}
+        {activeNav === 'proofly-tasks' && (
+          <ProoflyTasksPage onNavigate={navigate} initialTaskId={paramId || undefined} />
+        )}
+        {activeNav === 'proofly-reviews' &&
+          (user.role === 'ADMIN' || user.role === 'MANAGER' ? (
+            <ProoflyReviewsPage />
+          ) : (
+            <ProoflyTasksPage onNavigate={navigate} />
+          ))}
+        {activeNav === 'proofly-attendance' && <ProoflyAttendancePage />}
+        {activeNav === 'proofly-reports' && <ProoflyReportsPage />}
+        {activeNav === 'proofly-settings' && <ProoflySettingsPage />}
       </div>
 
       <LeadFormModal

@@ -10,7 +10,7 @@ import {
   normalizeImportRow,
   sanitizeExternalUrl,
   validateStageTransition,
-} from './crmRules';
+} from './crmRules.ts';
 
 test('formatBDT formats Bangladeshi Taka with South Asian grouping and preserves missing values', () => {
   assert.equal(formatBDT(5000), '৳5,000.00');

@@ -17,7 +17,12 @@ import {
   getDhakaDateString,
   sanitizeExternalUrl,
 } from '../shared/crmRules';
-import { LeadStatusBadge, PriorityBadge, WhatsAppBadge } from '../components/StatusBadge';
+import {
+  LeadStatusBadge,
+  PriorityBadge,
+  TaskStatusBadge,
+  WhatsAppBadge,
+} from '../components/StatusBadge';
 import {
   ACTIVITY_TYPES,
   LOST_REASONS,
@@ -27,6 +32,7 @@ import {
   type Followup,
   type Lead,
   type LeadStatus,
+  type TaskItem,
 } from '../shared/types';
 import type { NavKey } from '../components/Layout';
 
@@ -42,6 +48,7 @@ export function LeadProfilePage({
   const [lead, setLead] = useState<Lead | null>(null);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
+  const [linkedTasks, setLinkedTasks] = useState<TaskItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -69,14 +76,20 @@ export function LeadProfilePage({
     setLoading(true);
     setError('');
     try {
-      const res = await apiFetch<{
-        lead: Lead;
-        activities: Activity[];
-        followups: Followup[];
-      }>(`/leads/${leadId}`);
+      const [res, tasksRes] = await Promise.all([
+        apiFetch<{
+          lead: Lead;
+          activities: Activity[];
+          followups: Followup[];
+        }>(`/leads/${leadId}`),
+        apiFetch<{ tasks: TaskItem[] }>(`/proofly/tasks?leadId=${encodeURIComponent(leadId)}`).catch(
+          () => ({ tasks: [] })
+        ),
+      ]);
       setLead(res.lead);
       setActivities(res.activities);
       setFollowups(res.followups);
+      setLinkedTasks(tasksRes.tasks || []);
     } catch (err: any) {
       setError(err.message || 'Failed to load lead profile.');
     } finally {
@@ -473,6 +486,47 @@ export function LeadProfilePage({
               </div>
             )}
           </form>
+
+          {/* Linked Proofly Tasks */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display font-semibold text-sm text-[#111827]">
+                Linked Proofly Tasks ({linkedTasks.length})
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('proofly-tasks', '')}
+                className="text-xs font-semibold text-[#079FE0] hover:underline cursor-pointer"
+              >
+                Open Tasks
+              </button>
+            </div>
+            {linkedTasks.length === 0 ? (
+              <p className="text-xs text-slate-500">No Proofly tasks linked to this lead.</p>
+            ) : (
+              <div className="space-y-2">
+                {linkedTasks.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onNavigate('proofly-tasks', t.id)}
+                    className="w-full text-left p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-[#079FE0] space-y-1 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#111827] truncate">
+                        {t.title}
+                      </span>
+                      <TaskStatusBadge status={t.status} />
+                    </div>
+                    <p className="text-[11px] text-slate-500">
+                      {t.assignedEmployeeName}
+                      {t.dueDate ? ` · Due ${formatDateBD(t.dueDate)}` : ''}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right Chronological Activity Timeline Column */}

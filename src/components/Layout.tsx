@@ -1,11 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
+  Award,
   BarChart3,
   Bell,
   Building2,
   CalendarClock,
+  CheckSquare,
   ChevronDown,
+  Clock,
+  FileCheck2,
   FileSpreadsheet,
   Kanban,
   LayoutDashboard,
@@ -14,6 +18,7 @@ import {
   Plus,
   Search,
   Settings,
+  SlidersHorizontal,
   User as UserIcon,
   Users,
   UsersRound,
@@ -39,7 +44,12 @@ export type NavKey =
   | 'import-export'
   | 'notifications'
   | 'settings'
-  | 'profile';
+  | 'profile'
+  | 'proofly-tasks'
+  | 'proofly-reviews'
+  | 'proofly-attendance'
+  | 'proofly-reports'
+  | 'proofly-settings';
 
 interface LayoutProps {
   activeNav: NavKey;
@@ -48,6 +58,14 @@ interface LayoutProps {
   globalSearch: string;
   onGlobalSearchChange: (val: string) => void;
   children: React.ReactNode;
+}
+
+interface NavItem {
+  key: NavKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+  matchKeys?: NavKey[];
 }
 
 export function Layout({
@@ -116,13 +134,7 @@ export function Layout({
 
   const isEmployee = user?.role === 'EMPLOYEE';
 
-  const navItems: Array<{
-    key: NavKey;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
-    matchKeys?: NavKey[];
-  }> = [
+  const crmNavItems: NavItem[] = [
     { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { key: 'companies', label: 'Companies', icon: Building2, matchKeys: ['companies', 'company-profile'] },
     { key: 'leads', label: 'All Leads', icon: Users, matchKeys: ['leads', 'lead-profile'] },
@@ -144,7 +156,7 @@ export function Layout({
           },
         ]
       : []),
-    { key: 'reports', label: 'Reports & Analytics', icon: BarChart3 },
+    { key: 'reports', label: 'Sales Reports', icon: BarChart3 },
     { key: 'import-export', label: 'Import / Export', icon: FileSpreadsheet },
     {
       key: 'notifications',
@@ -155,7 +167,29 @@ export function Layout({
     ...(!isEmployee ? [{ key: 'settings' as NavKey, label: 'Settings', icon: Settings }] : []),
   ];
 
-  const isActive = (item: (typeof navItems)[number]) =>
+  const prooflyNavItems: NavItem[] = [
+    {
+      key: 'proofly-tasks',
+      label: 'Tasks & Proof',
+      icon: CheckSquare,
+      badge: counters.pendingTasks,
+    },
+    ...(!isEmployee
+      ? [
+          {
+            key: 'proofly-reviews' as NavKey,
+            label: 'Proof Reviews',
+            icon: FileCheck2,
+            badge: counters.pendingProofReviews,
+          },
+        ]
+      : []),
+    { key: 'proofly-attendance', label: 'Attendance', icon: Clock },
+    { key: 'proofly-reports', label: 'Team Performance', icon: Award },
+    { key: 'proofly-settings', label: 'Office Schedule', icon: SlidersHorizontal },
+  ];
+
+  const isActive = (item: NavItem) =>
     item.matchKeys ? item.matchKeys.includes(activeNav) : activeNav === item.key;
 
   const initials = (user?.name || 'U')
@@ -164,6 +198,31 @@ export function Layout({
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+  const handleNotificationClick = (n: NotificationItem) => {
+    setNotifOpen(false);
+    if (n.taskId) {
+      if (n.type === 'Proof Submitted' && !isEmployee) {
+        onNavigate('proofly-reviews');
+      } else {
+        onNavigate('proofly-tasks');
+      }
+      return;
+    }
+    if (n.type === 'Attendance Corrected') {
+      onNavigate('proofly-attendance');
+      return;
+    }
+    if (n.type === 'Office Schedule Updated') {
+      onNavigate('proofly-settings');
+      return;
+    }
+    if (n.leadId) {
+      onNavigate('lead-profile', n.leadId);
+      return;
+    }
+    onNavigate('notifications');
+  };
 
   return (
     <div className="min-h-screen flex bg-[#F3F4F6] text-[#111827]">
@@ -176,7 +235,7 @@ export function Layout({
         />
       )}
 
-      {/* Left Deep Navy Sidebar — Cleanly extends to bottom with NO promotional services panel */}
+      {/* Left Deep Navy Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 w-[252px] bg-[#111827] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 shrink-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
@@ -211,44 +270,88 @@ export function Layout({
           </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Main navigation">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item);
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => {
-                  onNavigate(item.key);
-                  setSidebarOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-[#079FE0] text-white shadow-xs'
-                    : 'text-slate-200 hover:bg-white/8 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <Icon className="w-4 h-4 shrink-0 text-white" />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span
-                    className={`ml-2 px-1.5 py-0.5 text-[11px] font-mono-tabular font-semibold rounded ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#079FE0]/25 text-[#7DD3FC]'
-                    }`}
-                  >
-                    {item.badge}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
+          <div className="space-y-1">
+            <p className="px-3.5 pb-1 text-[10px] font-semibold tracking-widest text-slate-400 uppercase">
+              CRM Operations
+            </p>
+            {crmNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item);
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(item.key);
+                    setSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-[#079FE0] text-white shadow-xs'
+                      : 'text-slate-200 hover:bg-white/8 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0 text-white" />
+                    <span className="truncate">{item.label}</span>
                   </span>
-                )}
-              </button>
-            );
-          })}
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span
+                      className={`ml-2 px-1.5 py-0.5 text-[11px] font-mono-tabular font-semibold rounded ${
+                        active ? 'bg-white/20 text-white' : 'bg-[#079FE0]/25 text-[#7DD3FC]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="space-y-1 pt-3 border-t border-white/10">
+            <p className="px-3.5 pb-1 text-[10px] font-semibold tracking-widest text-[#B8AD89] uppercase">
+              Proofly · Execution
+            </p>
+            {prooflyNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(item);
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(item.key);
+                    setSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-[#079FE0] text-white shadow-xs'
+                      : 'text-slate-200 hover:bg-white/8 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon className="w-4 h-4 shrink-0 text-white" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span
+                      className={`ml-2 px-1.5 py-0.5 text-[11px] font-mono-tabular font-semibold rounded ${
+                        active ? 'bg-white/20 text-white' : 'bg-[#079FE0]/25 text-[#7DD3FC]'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         <div className="px-4 py-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
-          <span>Demo Sandbox Mode</span>
+          <span>Asia/Dhaka</span>
           <span className="text-[#B8AD89] font-mono-tabular">BDT (৳)</span>
         </div>
       </aside>
@@ -382,11 +485,7 @@ export function Layout({
                         <button
                           key={n.id}
                           type="button"
-                          onClick={() => {
-                            setNotifOpen(false);
-                            if (n.leadId) onNavigate('lead-profile', n.leadId);
-                            else onNavigate('notifications');
-                          }}
+                          onClick={() => handleNotificationClick(n)}
                           className={`w-full text-left px-4 py-2.5 hover:bg-slate-50 ${
                             !n.isRead ? 'bg-sky-50/40' : ''
                           }`}

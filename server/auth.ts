@@ -1,7 +1,14 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
-import { db, DEFAULT_TENANT_ID } from './db';
-import type { UserRole } from '../src/shared/types';
+import {
+  getDbStatus,
+  isDatabaseReady,
+  query,
+  queryOne,
+  DEFAULT_TENANT_ID,
+  type QueryExecutor,
+} from './db.ts';
+import type { UserRole } from '../src/shared/types.ts';
 
 // Ephemeral fallback signing key when SESSION_SECRET env var is unset
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
@@ -24,6 +31,25 @@ export interface AuthUser {
 
 export interface AuthRequest extends Request {
   user?: AuthUser;
+}
+
+export function asyncHandler(
+  fn: (req: AuthRequest, res: Response, next: NextFunction) => Promise<unknown> | unknown
+) {
+  return (req: AuthRequest, res: Response, next: NextFunction): void => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
+
+export function requireDbReady(_req: Request, res: Response, next: NextFunction): void {
+  if (!isDatabaseReady()) {
+    res.status(503).json({
+      error: 'PostgreSQL database is not configured or unreachable.',
+      dbStatus: getDbStatus(),
+    });
+    return;
+  }
+  next();
 }
 
 export function hashPassword(password: string): string {
@@ -143,15 +169,17 @@ export function clearSessionCookie(req: Request, res: Response): void {
   res.setHeader('Set-Cookie', attributes.join('; '));
 }
 
-export function isWorkspaceInitialized(): boolean {
+export async function isWorkspaceInitialized(): Promise<boolean> {
   if (process.env.ADMIN_DEMO_PASSCODE?.trim()) {
     return true;
   }
-  const adminRow = db
-    .prepare(
-      `SELECT password_hash FROM users WHERE tenant_id = ? AND role = 'ADMIN' AND deleted_at IS NULL LIMIT 1`
-    )
-    .get(DEFAULT_TENANT_ID) as { password_hash: string | null } | undefined;
+  if (!isDatabaseReady()) {
+    return false;
+  }
+  const adminRow = await queryOne<{ password_hash: string | null }>(
+    `SELECT password_hash FROM users WHERE tenant_id = $1 AND role = 'ADMIN' AND deleted_at IS NULL LIMIT 1`,
+    [DEFAULT_TENANT_ID]
+  );
   return Boolean(adminRow?.password_hash);
 }
 
@@ -182,7 +210,9 @@ export function csrfGuard(req: Request, res: Response, next: NextFunction): void
   res.status(403).json({ error: 'CSRF validation failed: missing trusted origin or header.' });
 }
 
-export function resolveSessionUser(req: Request): AuthUser | null {
+export async function resolveSessionUser(req: Request): Promise<AuthUser | null> {
+  if (!isDatabaseReady()) return null;
+
   const authHeader = req.headers.authorization;
   let token: string | null = null;
   if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -196,23 +226,20 @@ export function resolveSessionUser(req: Request): AuthUser | null {
   const verified = verifySessionToken(token);
   if (!verified) return null;
 
-  const userRow = db
-    .prepare(
-      `SELECT id, tenant_id, name, email, role, designation, avatar_color, is_active
-       FROM users WHERE id = ? AND tenant_id = ? AND deleted_at IS NULL`
-    )
-    .get(verified.uid, verified.tid) as
-    | {
-        id: string;
-        tenant_id: string;
-        name: string;
-        email: string;
-        role: UserRole;
-        designation: string;
-        avatar_color: string;
-        is_active: number;
-      }
-    | undefined;
+  const userRow = await queryOne<{
+    id: string;
+    tenant_id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+    designation: string;
+    avatar_color: string;
+    is_active: boolean;
+  }>(
+    `SELECT id, tenant_id, name, email, role, designation, avatar_color, is_active
+     FROM users WHERE id = $1 AND tenant_id = $2 AND deleted_at IS NULL`,
+    [verified.uid, verified.tid]
+  );
 
   if (!userRow || !userRow.is_active) return null;
 
@@ -227,15 +254,17 @@ export function resolveSessionUser(req: Request): AuthUser | null {
   };
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
-  const user = resolveSessionUser(req);
-  if (!user) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
+export const requireAuth = asyncHandler(
+  async (req: AuthRequest, res: Response, next: NextFunction) => {
+    const user = await resolveSessionUser(req);
+    if (!user) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    req.user = user;
+    next();
   }
-  req.user = user;
-  next();
-}
+);
 
 export function requireRole(...roles: UserRole[]) {
   return (req: AuthRequest, res: Response, next: NextFunction): void => {
@@ -251,12 +280,44 @@ export function requireRole(...roles: UserRole[]) {
   };
 }
 
+export async function hasPermission(
+  user: AuthUser,
+  permissionKey: string,
+  executor?: QueryExecutor
+): Promise<boolean> {
+  const row = await queryOne<{ allowed: boolean }>(
+    `SELECT p.allowed
+     FROM permissions p
+     JOIN roles r ON r.id = p.role_id
+     WHERE r.tenant_id = $1 AND r.name = $2 AND p.permission_key = $3
+     LIMIT 1`,
+    [user.tenantId, user.role, permissionKey],
+    executor
+  );
+  return Boolean(row?.allowed);
+}
+
+export function requirePermission(permissionKey: string) {
+  return asyncHandler(async (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const allowed = await hasPermission(req.user, permissionKey);
+    if (!allowed) {
+      res.status(403).json({ error: 'Forbidden: insufficient permissions.' });
+      return;
+    }
+    next();
+  });
+}
+
 // Simple sliding-window rate limiter per IP
 const rateBuckets = new Map<string, number[]>();
 
 export function rateLimit(maxRequests: number, windowMs: number) {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const key = `${req.ip || 'local'}:${req.baseUrl}`;
+    const key = `${req.ip || 'local'}:${req.baseUrl}:${req.path}`;
     const now = Date.now();
     const history = (rateBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
     if (history.length >= maxRequests) {
@@ -269,17 +330,20 @@ export function rateLimit(maxRequests: number, windowMs: number) {
   };
 }
 
-export function logAudit(
+export async function logAudit(
   tenantId: string,
   actorId: string,
   actorName: string,
   action: string,
   entityType: string,
   entityId: string,
-  details: string
-): void {
-  db.prepare(
+  details: string,
+  executor?: QueryExecutor
+): Promise<void> {
+  await query(
     `INSERT INTO audit_logs (id, tenant_id, actor_id, actor_name, action, entity_type, entity_id, details)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(crypto.randomUUID(), tenantId, actorId, actorName, action, entityType, entityId, details);
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [crypto.randomUUID(), tenantId, actorId, actorName, action, entityType, entityId, details],
+    executor
+  );
 }

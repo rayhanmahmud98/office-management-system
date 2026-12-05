@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { formatDateBD } from '../shared/crmRules';
 import { LeadStatusBadge } from '../components/StatusBadge';
-import type { Activity, Lead, User } from '../shared/types';
+import type { Activity, Lead, ProoflyPerformanceUserMetrics, User } from '../shared/types';
 import type { NavKey } from '../components/Layout';
 
 export function EmployeeProfilePage({
@@ -25,12 +25,21 @@ export function EmployeeProfilePage({
     leads: Lead[];
     activities: Activity[];
   } | null>(null);
+  const [prooflyMetrics, setProoflyMetrics] = useState<ProoflyPerformanceUserMetrics | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    apiFetch(`/team/${employeeId}`)
-      .then((res) => setData(res))
+    Promise.all([
+      apiFetch(`/team/${employeeId}`),
+      apiFetch<{ users: ProoflyPerformanceUserMetrics[] }>(
+        `/proofly/performance?period=monthly&userId=${encodeURIComponent(employeeId)}&includeInactive=true`
+      ).catch(() => ({ users: [] })),
+    ])
+      .then(([teamRes, perfRes]) => {
+        setData(teamRes);
+        setProoflyMetrics(perfRes.users?.[0] || null);
+      })
       .finally(() => setLoading(false));
   }, [employeeId]);
 
@@ -106,6 +115,71 @@ export function EmployeeProfilePage({
           </p>
         </div>
       </div>
+
+      {prooflyMetrics && (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display font-semibold text-base text-[#111827]">
+              Proofly Monthly Execution &amp; Attendance
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('proofly-reports')}
+              className="text-xs font-semibold text-[#079FE0] hover:underline cursor-pointer"
+            >
+              Open Full Proofly Reports
+            </button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-xs">
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Tasks Assigned</span>
+              <strong className="text-lg font-mono-tabular">{prooflyMetrics.tasksAssigned}</strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Completed</span>
+              <strong className="text-lg font-mono-tabular text-emerald-700">
+                {prooflyMetrics.tasksCompleted}
+              </strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Overdue</span>
+              <strong className="text-lg font-mono-tabular text-rose-700">
+                {prooflyMetrics.tasksOverdue}
+              </strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Proofs Submitted</span>
+              <strong className="text-lg font-mono-tabular text-[#079FE0]">
+                {prooflyMetrics.proofsSubmitted}
+              </strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Approved</span>
+              <strong className="text-lg font-mono-tabular text-emerald-700">
+                {prooflyMetrics.proofsApproved}
+              </strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Rejected</span>
+              <strong className="text-lg font-mono-tabular text-amber-700">
+                {prooflyMetrics.proofsRejected}
+              </strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Attendance Days</span>
+              <strong className="text-lg font-mono-tabular">
+                {prooflyMetrics.attendanceDays}
+              </strong>
+            </div>
+            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
+              <span className="text-slate-500 block">Attendance %</span>
+              <strong className="text-lg font-mono-tabular">
+                {prooflyMetrics.attendancePercentage.toFixed(1)}%
+              </strong>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
