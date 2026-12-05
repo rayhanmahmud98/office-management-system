@@ -1,0 +1,6 @@
+{
+  "name": "LeadFlow CRM — IT Solution & Service",
+  "description": "Enterprise CRM for managing leads, companies, sales pipelines, follow-ups, activities, and team performance for IT Solution & Service.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

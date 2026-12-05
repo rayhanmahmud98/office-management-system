@@ -1,0 +1,141 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { apiFetch, setAuthToken } from '../api/client';
+import type { Tenant, UserRole } from '../shared/types';
+
+export interface CurrentUser {
+  id: string;
+  tenantId: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  designation: string;
+  avatarColor: string;
+}
+
+interface AuthContextValue {
+  user: CurrentUser | null;
+  tenant: Tenant | null;
+  initialized: boolean;
+  loading: boolean;
+  counters: {
+    unreadNotifications: number;
+    actionableFollowups: number;
+  };
+  login: (email: string, password: string) => Promise<void>;
+  setupWorkspace: (password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshSession: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [tenant, setTenant] = useState<Tenant | null>(null);
+  const [initialized, setInitialized] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [counters, setCounters] = useState({
+    unreadNotifications: 0,
+    actionableFollowups: 0,
+  });
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const status = await apiFetch<{
+        initialized: boolean;
+        authenticated?: boolean;
+        tenant: Tenant | null;
+      }>('/auth/status');
+      setInitialized(status.initialized);
+      if (status.tenant) setTenant(status.tenant);
+
+      if (!status.authenticated) {
+        setUser(null);
+        return;
+      }
+
+      try {
+        const me = await apiFetch<{
+          user: CurrentUser;
+          tenant: Tenant;
+          counters: { unreadNotifications: number; actionableFollowups: number };
+        }>('/auth/me');
+        setUser(me.user);
+        setTenant(me.tenant);
+        setCounters(me.counters);
+      } catch {
+        setUser(null);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshSession();
+  }, [refreshSession]);
+
+  const login = async (email: string, password: string) => {
+    const res = await apiFetch<{
+      token: string;
+      user: CurrentUser;
+      tenant: Tenant;
+    }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    setAuthToken(res.token);
+    setUser(res.user);
+    setTenant(res.tenant);
+    await refreshSession();
+  };
+
+  const setupWorkspace = async (password: string) => {
+    const res = await apiFetch<{
+      token: string;
+      user: CurrentUser;
+      tenant: Tenant;
+    }>('/auth/setup', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+    setAuthToken(res.token);
+    setInitialized(true);
+    setUser(res.user);
+    setTenant(res.tenant);
+    await refreshSession();
+  };
+
+  const logout = async () => {
+    try {
+      await apiFetch('/auth/logout', { method: 'POST' });
+    } finally {
+      setAuthToken(null);
+      setUser(null);
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        tenant,
+        initialized,
+        loading,
+        counters,
+        login,
+        setupWorkspace,
+        logout,
+        refreshSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}

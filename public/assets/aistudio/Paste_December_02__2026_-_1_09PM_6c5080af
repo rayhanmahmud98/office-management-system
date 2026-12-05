@@ -1,0 +1,1265 @@
+# LEADFLOW CRM
+# FINAL MASTER SOFTWARE DEVELOPMENT PROMPT
+## IT SOLUTION & SERVICE
+
+Act as a Senior Software Architect, Full-Stack Developer, SaaS Product Designer, UI/UX Specialist, Database Architect, and Enterprise CRM Engineer.
+
+Your task is to design and develop a complete, functional, production-oriented web-based CRM application named:
+
+# LEADFLOW CRM
+
+Owned by: IT Solution & Service  
+Founder & CEO: Saiful Islam  
+Company Tagline: YOUR GROWTH, OUR MISSION
+
+This application will initially be used internally by IT Solution & Service to manage business leads, prospects, clients, sales activities, employee assignments, and follow-ups.
+
+The architecture must support future commercialization as a multi-tenant SaaS CRM platform.
+
+IMPORTANT:
+
+Build an actual functional application, not just a static dashboard, Figma-style mockup, or collection of disconnected screens.
+
+All navigation, forms, buttons, tables, filters, data operations, and workflows must work.
+
+Do not pretend that an unimplemented feature works.
+
+Do not use hardcoded dashboard metrics as production data.
+
+Follow all requirements below.
+
+==================================================
+01. REFERENCE IMAGES AND BRAND IDENTITY
+==================================================
+
+Three reference images are provided.
+
+REFERENCE IMAGE 01:
+Company business card front.
+
+Use it to identify:
+- Official company logo.
+- Company name.
+- Founder and CEO.
+- Phone numbers.
+- Website.
+- Email.
+- Office address.
+
+REFERENCE IMAGE 02:
+Company business card back.
+
+Use it to identify:
+- Company services.
+- Brand personality.
+- Company tagline.
+- Visual identity.
+
+REFERENCE IMAGE 03:
+Final LeadFlow CRM dashboard visual.
+
+THIS IMAGE IS THE PRIMARY DASHBOARD DESIGN REFERENCE.
+
+Recreate its layout, hierarchy, proportions, spacing, cards, charts, tables, navigation and visual appearance as closely as practical.
+
+Do not introduce the promotional services panel previously shown at the bottom of the sidebar.
+
+The sidebar must continue cleanly to the bottom.
+
+Do not change the dashboard into a completely different design.
+
+Use the reference image as the foundation for all other CRM screens.
+
+==================================================
+02. COMPANY INFORMATION
+==================================================
+
+Company Name:
+IT Solution & Service
+
+Founder & CEO:
+Saiful Islam
+
+Website:
+https://itsolutionandservice.com/
+
+Email:
+itssinfobd@gmail.com
+
+Phone:
++880 1869-183702
++880 1888-022808
+
+Office Address:
+Shah Niketan, 2nd Floor,
+Opposite Hotel Peninsula,
+G.E.C. Circle,
+Chattogram 4000, Bangladesh.
+
+Company Tagline:
+YOUR GROWTH, OUR MISSION
+
+Company Services:
+
+1. Training
+2. Branding
+3. Design
+4. Digital Marketing
+5. Video
+6. Web
+7. Software
+8. Freelancing
+9. Growth
+
+Use the original uploaded company logo.
+
+LOGO RULES:
+- Never redesign the logo.
+- Never distort the logo.
+- Never stretch the logo.
+- Never change its original proportions.
+- Never replace it with an AI-generated alternative.
+- Use the actual uploaded logo asset in the application.
+- If a clean transparent logo asset is unavailable, request one before production deployment.
+
+==================================================
+03. BRAND COLOUR SYSTEM
+==================================================
+
+Use the company's business card identity.
+
+PRIMARY COLOUR:
+Deep Navy — #111827
+
+SECONDARY COLOUR:
+Electric Blue — #079FE0
+
+ACCENT:
+Warm Ivory — #F5F2E8
+
+ACCENT:
+Muted Gold — #B8AD89
+
+WHITE:
+#FFFFFF
+
+LIGHT GREY:
+#F3F4F6
+
+COLOUR APPLICATION:
+
+Deep Navy:
+- Main sidebar.
+- Brand identity.
+- Navigation.
+- Important headings.
+
+Electric Blue:
+- Primary buttons.
+- Active navigation.
+- Selected controls.
+- Interactive elements.
+- Links and highlights.
+
+White:
+- Main dashboard cards.
+- Tables.
+- Forms.
+- Content panels.
+
+Light Grey:
+- Application background.
+- Secondary surfaces.
+- Input backgrounds.
+
+Ivory and muted gold:
+- Subtle premium highlights.
+- Small decorative details.
+- Secondary indicators.
+
+Keep the interface predominantly light with a dark navy sidebar.
+
+Do not make the whole application dark.
+
+Avoid excessive gradients, bright decorative colours, unnecessary shadows and excessive animation.
+
+Functional status colours such as green, red, orange and purple are permitted.
+
+==================================================
+04. EXACT DASHBOARD DESIGN
+==================================================
+
+Recreate the uploaded final dashboard reference.
+
+The dashboard should be a premium enterprise CRM dashboard.
+
+DESKTOP TARGET:
+1440px wide and approximately 900px high.
+
+MAIN STRUCTURE:
+
+A. LEFT SIDEBAR
+
+Deep Navy vertical sidebar.
+
+At the top:
+- Company logo.
+- IT SOLUTION & SERVICE.
+- Divider.
+- LEADFLOW CRM.
+- YOUR GROWTH, OUR MISSION.
+
+Navigation items:
+
+1. Dashboard
+2. Companies
+3. All Leads
+4. Pipeline
+5. Follow-ups
+6. Activities
+7. Team Members
+8. Reports & Analytics
+9. Import / Export
+10. Notifications
+11. Settings
+
+Use white icons and labels.
+
+Active item:
+Electric Blue background with white icon and text.
+
+Follow-ups and Notifications can display dynamic notification counters.
+
+IMPORTANT SIDEBAR RULE:
+
+Do not add the promotional company services panel at the bottom.
+
+Do not add:
+Training • Branding • Design
+Digital Marketing • Video
+Web • Software • Freelancing
+Growth
+
+The sidebar should remain clean, minimal and extend to the bottom of the viewport.
+
+B. TOP NAVIGATION
+
+Include:
+
+- Global search field.
+- Search placeholder: Search company, lead, phone or contact...
+- Keyboard shortcut indicator.
+- Add Lead button.
+- Notification bell.
+- User avatar.
+- User name.
+- User role.
+- Profile dropdown.
+
+C. DASHBOARD HEADER
+
+Title:
+Lead Overview
+
+Description:
+Track leads, follow-ups, pipeline and team performance at a glance.
+
+Date filter:
+Today / This Week / This Month / Last Month / Custom Range.
+
+D. KPI CARDS
+
+Create eight cards in one horizontal row on large desktop screens.
+
+1. Total Leads
+2. New Leads
+3. Interested
+4. Follow-ups Today
+5. Overdue Follow-ups
+6. Proposals Sent
+7. Won Clients
+8. Lost Leads
+
+Each card should include:
+- Relevant icon.
+- Metric name.
+- Large number.
+- Optional percentage change.
+- Comparison period where available.
+
+Use the dashboard reference for card appearance and colour differentiation.
+
+Do not hardcode production metrics.
+
+E. ANALYTICS ROW
+
+Create three main panels.
+
+PANEL 1 — LEAD GENERATION TREND
+
+Use a line chart.
+
+Display:
+- New Leads.
+- Won Leads.
+- Date axis.
+- Metric axis.
+- Date range filter.
+
+PANEL 2 — SALES PIPELINE
+
+Use a funnel visualization.
+
+Display:
+- New.
+- Contacted.
+- Interested.
+- Meeting Scheduled.
+- Proposal Sent.
+- Negotiation.
+- Won.
+
+Show actual record counts and percentages.
+
+PANEL 3 — SERVICE-WISE LEADS
+
+Use a donut chart.
+
+Display service distribution:
+
+- Website Development.
+- Digital Marketing.
+- SEO.
+- Graphic Design.
+- Video Editing.
+- Other Services.
+
+All chart values must be derived from the database.
+
+F. BOTTOM DASHBOARD ROW
+
+Create three panels.
+
+PANEL 1 — TODAY'S FOLLOW-UPS
+
+Show:
+- Company name.
+- Interested service.
+- Scheduled time.
+- WhatsApp action when available.
+- Phone call action.
+
+PANEL 2 — RECENT ACTIVITIES
+
+Display:
+- WhatsApp Discussion.
+- Phone Call.
+- Meeting.
+- Proposal Sent.
+- PDF Sent.
+- Activity time.
+- Employee name.
+- Company name.
+- Short discussion summary.
+
+PANEL 3 — TOP PERFORMING EMPLOYEES
+
+Display:
+- Employee avatar.
+- Employee name.
+- Assigned leads.
+- Won deals.
+- Conversion rate.
+- Performance progress bar.
+
+Do not display invented performance metrics in production.
+
+==================================================
+05. PRODUCT ARCHITECTURE
+==================================================
+
+Product Name:
+LeadFlow CRM
+
+Initial Application:
+Internal Company CRM
+
+Future Application:
+Commercial Multi-Tenant SaaS
+
+Platform:
+Responsive Web Application
+
+Currency:
+BDT
+
+Currency Symbol:
+৳
+
+Timezone:
+Asia/Dhaka
+
+Date Format:
+DD MMM YYYY
+
+Default Language:
+English
+
+Architecture:
+Multi-tenant-ready.
+
+One organization must have isolated records, users, leads, companies and settings.
+
+==================================================
+06. TECHNOLOGY STACK
+==================================================
+
+Use a maintainable, modular architecture.
+
+Frontend:
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Lucide Icons.
+- Recharts.
+
+Backend:
+Use a secure server-side API.
+
+Preferred production backend:
+Laravel.
+
+Database:
+PostgreSQL.
+
+Use UUID identifiers, relational database structure, foreign keys and indexes.
+
+If the Google AI Studio environment requires a different supported backend architecture for the initial implementation, keep the code modular and provide a clean API abstraction so the production Laravel backend can replace the prototype backend later.
+
+Authentication:
+- Secure authentication.
+- Role-based permissions.
+- Protected routes.
+- Server-side authorization.
+
+Use environment variables for secrets.
+
+Never expose API keys or database credentials in frontend code.
+
+Do not confuse a frontend prototype with a production backend.
+
+If persistent backend storage is not configured, clearly identify the application as demo mode and do not claim production persistence.
+
+==================================================
+07. USER ROLES AND PERMISSIONS
+==================================================
+
+Create three roles.
+
+ADMIN:
+
+- Full access.
+- View all leads.
+- Manage companies.
+- Create and manage leads.
+- Create employees.
+- Assign and reassign leads.
+- Manage CRM settings.
+- View all reports.
+- Manage permissions.
+- Access audit logs.
+
+MANAGER:
+
+- View all company leads.
+- Create and edit leads.
+- Assign leads when authorized.
+- Manage follow-ups.
+- Monitor team performance.
+- Access team reports.
+- View activities.
+
+EMPLOYEE:
+
+- View assigned leads.
+- Create new leads.
+- Edit authorized assigned leads.
+- Add activities.
+- Schedule follow-ups.
+- Complete follow-ups.
+- View personal reports.
+
+IMPORTANT VISIBILITY RULE:
+
+Admin and Manager can see all leads.
+
+Employees can see only their assigned leads.
+
+Enforce this at API and database query level.
+
+Do not rely only on frontend visibility.
+
+==================================================
+08. COMPANY MANAGEMENT
+==================================================
+
+Create a dedicated Companies module.
+
+Fields:
+
+- Company Name.
+- Business Category.
+- General Phone.
+- General Email.
+- Website.
+- Address.
+- Notes.
+- Created Date.
+
+Company profile tabs:
+
+- Overview.
+- Leads.
+- Contacts.
+- Activities.
+
+CRITICAL BUSINESS RULE:
+
+One company can have multiple independent leads.
+
+Example:
+
+ABC Education:
+
+Lead 1: Website Development.
+Lead 2: SEO.
+Lead 3: Digital Marketing.
+
+These must be separate sales opportunities under the same company.
+
+Do not create duplicate company records unnecessarily.
+
+==================================================
+09. LEAD MANAGEMENT
+==================================================
+
+Create a professional lead-management data table.
+
+Columns:
+
+- Company Name.
+- Business Category.
+- Contact Person.
+- Phone Number.
+- WhatsApp Availability.
+- Interested Service.
+- Contact Date.
+- Lead Status.
+- Last Follow-up.
+- Next Follow-up.
+- Assigned Employee.
+- Priority.
+- Actions.
+
+Features:
+
+- Global search.
+- Company search.
+- Phone search.
+- Category filter.
+- Service filter.
+- Status filter.
+- Employee filter.
+- WhatsApp filter.
+- Priority filter.
+- Date filters.
+- Sorting.
+- Pagination.
+- Bulk assignment.
+- Bulk updates.
+- Excel export.
+
+ADD LEAD FORM:
+
+COMPANY INFORMATION:
+- Select Existing Company.
+- Create New Company.
+- Company Name.
+- Business Category.
+- Website.
+- Address.
+
+CONTACT INFORMATION:
+- Contact Person.
+- Phone Number.
+- WhatsApp Number.
+- WhatsApp Availability.
+- Email.
+
+SALES INFORMATION:
+- Interested Services.
+- Lead Source.
+- Priority.
+- Lead Status.
+- Assigned Employee.
+- Original Contact Date.
+
+INITIAL DISCUSSION:
+- Interaction Type.
+- Discussion Notes.
+- Next Follow-up Date.
+- Next Follow-up Time.
+
+Support Save Lead and Save & Add Another.
+
+==================================================
+10. WHATSAPP AVAILABILITY
+==================================================
+
+This is an important business-specific requirement.
+
+WhatsApp availability must be an independent field.
+
+Allowed values:
+
+- Available.
+- Not Available.
+- Not Checked.
+
+ORIGINAL SPREADSHEET INTERPRETATION:
+
+WP Nai = WhatsApp Not Available on This Number.
+
+It does NOT mean:
+- Lead Lost.
+- Lead Completed.
+- WhatsApp Completed.
+- Lead Inactive.
+
+Correct mapping:
+
+Field: WhatsApp Availability.
+Value: Not Available.
+
+If Available:
+Show WhatsApp contact action.
+
+If Not Available:
+Show phone call action instead.
+
+If Not Checked:
+Do not assume availability.
+
+If a WhatsApp Business API is not connected, use a normal WhatsApp click-to-chat link only when a valid number is available.
+
+Never claim that an automated WhatsApp message was sent without a real integration.
+
+==================================================
+11. LEAD PIPELINE
+==================================================
+
+Use these stages:
+
+1. New
+2. Contacted
+3. Interested
+4. Meeting Scheduled
+5. Proposal Sent
+6. Negotiation
+7. Won
+8. Lost
+
+Create a drag-and-drop Kanban board.
+
+Each card should display:
+- Company.
+- Lead title.
+- Service.
+- Assigned employee.
+- Priority.
+- Next follow-up.
+- Deal value, if available.
+
+When moving to Won:
+- Require conversion date.
+- Allow deal value in BDT.
+
+When moving to Lost:
+- Require lost reason.
+- Record closure date.
+
+Lost reasons:
+- Price.
+- No Response.
+- Competitor.
+- No Requirement.
+- Not Interested.
+- Other.
+
+Every stage change must be recorded.
+
+==================================================
+12. ACTIVITIES & COMMUNICATION HISTORY
+==================================================
+
+Create a chronological activity timeline for every lead.
+
+Activity types:
+
+- WhatsApp.
+- Phone Call.
+- Meeting.
+- Email.
+- Proposal Sent.
+- PDF Sent.
+- Note.
+- Other.
+
+Each record contains:
+- Lead.
+- Employee.
+- Activity type.
+- Date and time.
+- Discussion summary.
+- Outcome.
+- Optional attachment.
+
+Never overwrite previous discussion records.
+
+Every interaction should create a new record.
+
+==================================================
+13. FOLLOW-UP MANAGEMENT
+==================================================
+
+Create a dedicated Follow-up Center.
+
+Tabs:
+
+1. Today's Follow-ups.
+2. Upcoming Follow-ups.
+3. Overdue Follow-ups.
+4. Completed Follow-ups.
+
+Fields:
+
+- Lead.
+- Assigned Employee.
+- Scheduled Date.
+- Scheduled Time.
+- Follow-up Method.
+- Purpose.
+- Reminder Time.
+- Status.
+- Outcome Notes.
+
+Features:
+
+- Calendar view.
+- List view.
+- Complete Follow-up.
+- Reschedule.
+- Add Outcome Notes.
+- Open Lead Profile.
+- Contact actions.
+
+Completing a follow-up must not automatically mark a lead as Won or Lost.
+
+Overdue tasks should be calculated using scheduled date/time and completion status.
+
+==================================================
+14. TEAM MANAGEMENT
+==================================================
+
+Create:
+
+- Employee list.
+- Employee profile.
+- Add Employee.
+- Edit Employee.
+- Assign Role.
+- Deactivate Employee.
+- Reassign Leads.
+- Performance reports.
+
+Employee performance:
+
+- Assigned Leads.
+- Created Leads.
+- Completed Follow-ups.
+- Overdue Follow-ups.
+- Won Deals.
+- Lost Deals.
+- Conversion Rate.
+
+Historical activity records must remain intact when an employee is deactivated.
+
+==================================================
+15. REPORTS & ANALYTICS
+==================================================
+
+Create:
+
+1. Monthly Lead Report.
+2. Employee Performance.
+3. Service-wise Leads.
+4. Business Category Report.
+5. Conversion Report.
+6. Follow-up Performance.
+7. Lost Lead Analysis.
+8. Lead Source Report.
+9. Monthly Sales Report.
+
+Support:
+- Date filters.
+- Employee filters.
+- Service filters.
+- Category filters.
+- Excel export.
+- CSV export.
+- PDF export.
+
+Conversion Rate:
+
+Won Leads / Qualified Leads × 100.
+
+Also provide:
+
+Won Leads / Total Created Leads × 100.
+
+Clearly label the two different calculations.
+
+Financial values must use BDT formatting.
+
+Examples:
+৳5,000.00
+৳25,000.00
+৳1,50,000.00
+
+Do not invent missing deal values.
+
+==================================================
+16. DATABASE ARCHITECTURE
+==================================================
+
+Create these database tables:
+
+1. tenants
+2. users
+3. roles
+4. permissions
+5. companies
+6. leads
+7. services
+8. lead_services
+9. activities
+10. followups
+11. tasks
+12. notifications
+13. audit_logs
+14. business_categories
+15. lead_sources
+16. lost_reasons
+
+RELATIONSHIPS:
+
+One tenant has many users.
+
+One tenant has many companies.
+
+One company has many leads.
+
+One lead has many activities.
+
+One lead has many follow-ups.
+
+One lead can have multiple services.
+
+One user can be assigned multiple leads.
+
+Every tenant-owned record must include tenant_id.
+
+Use UUIDs for primary keys.
+
+Use appropriate indexes and foreign keys.
+
+Implement soft deletion where appropriate.
+
+Preserve activity history and audit history.
+
+Enforce tenant-level data isolation.
+
+==================================================
+17. IMPORT EXISTING GOOGLE SHEETS
+==================================================
+
+Build an Excel/CSV import system.
+
+Original columns:
+
+- Company Name.
+- Business Category.
+- Phone Number.
+- Address.
+- Interested Service.
+- Date.
+- Discussion Summary.
+- Status.
+- Last Follow-up.
+- Next Follow-up.
+- Contacted By.
+
+Migration mapping:
+
+Company Name → Company Name.
+
+Business Category → Business Category.
+
+Phone Number → Phone Number.
+
+Address → Company Address.
+
+Interested Service → Lead Services.
+
+Date → Original Contact Date.
+
+Discussion Summary → Activity Records / Notes.
+
+Status → Requires normalization.
+
+Last Follow-up → Last Follow-up Date.
+
+Next Follow-up → Next Follow-up Date.
+
+Contacted By → Assigned Employee.
+
+IMPORTANT VALUE MAPPING:
+
+WP Nai → WhatsApp Availability = Not Available.
+
+WhatsApp → Interaction Type = WhatsApp.
+
+Meet → Interaction Type = Meeting.
+
+Proposal → Activity = Proposal Sent.
+
+PDF Sent → Activity = PDF Sent.
+
+Do not automatically interpret ambiguous values such as Done, Pending or WP Done as Won or Lost.
+
+Flag ambiguous historical records for review.
+
+Do not invent missing information.
+
+Preserve the original imported spreadsheet values in an import archive.
+
+Import workflow:
+
+1. Upload file.
+2. Select worksheet.
+3. Map columns.
+4. Validate records.
+5. Detect duplicates.
+6. Preview data.
+7. Confirm import.
+8. Show import summary.
+
+==================================================
+18. NOTIFICATIONS & AUTOMATION
+==================================================
+
+Create in-app notifications for:
+
+- New Lead Assigned.
+- Follow-up Due.
+- Overdue Follow-up.
+- Lead Reassigned.
+- Status Changed.
+- Meeting Scheduled.
+- Task Assigned.
+
+Support read/unread status.
+
+Future integrations:
+
+- Email.
+- WhatsApp Business API.
+- Google Calendar.
+
+Never simulate successful external integrations.
+
+==================================================
+19. SETTINGS
+==================================================
+
+Organization:
+- Company Name.
+- Logo.
+- Currency.
+- Timezone.
+- Date Format.
+
+Users:
+- Employee Accounts.
+- Roles.
+- Permissions.
+
+CRM:
+- Business Categories.
+- Services.
+- Lead Sources.
+- Pipeline Stages.
+- Lost Reasons.
+
+Notifications:
+- Reminder Preferences.
+- Notification Channels.
+
+Data Management:
+- Import.
+- Export.
+- Backup Information.
+
+==================================================
+20. SCREEN-BY-SCREEN IMPLEMENTATION
+==================================================
+
+Build the following complete screens:
+
+01. Login.
+02. Dashboard.
+03. Companies.
+04. Company Profile.
+05. All Leads.
+06. Add New Lead.
+07. Edit Lead.
+08. Lead Profile.
+09. Pipeline Board.
+10. Follow-up Center.
+11. Activity Management.
+12. Team Members.
+13. Employee Profile.
+14. Reports & Analytics.
+15. Import / Export.
+16. Notifications.
+17. Settings.
+18. User Profile.
+
+Every screen must include appropriate:
+
+- Loading states.
+- Empty states.
+- Error states.
+- Success feedback.
+- Form validation.
+- Responsive behavior.
+
+All navigation must work.
+
+==================================================
+21. RESPONSIVE DESIGN
+==================================================
+
+Desktop:
+- Full dark navy sidebar.
+- Spacious content area.
+- Detailed tables.
+- Analytics panels.
+
+Tablet:
+- Collapsible sidebar.
+- Compact tables.
+- Responsive cards.
+
+Mobile:
+- Compact navigation.
+- Stacked forms.
+- Responsive lead cards.
+- Quick contact actions.
+- Mobile follow-up management.
+
+Do not sacrifice usability to preserve desktop layout on mobile.
+
+==================================================
+22. SECURITY REQUIREMENTS
+==================================================
+
+Implement:
+
+- Secure authentication.
+- Password hashing.
+- Server-side authorization.
+- Tenant isolation.
+- Role-based permissions.
+- Input validation.
+- SQL injection protection.
+- XSS protection.
+- CSRF protection where applicable.
+- API rate limiting.
+- Secure file upload.
+- Audit logging.
+- Backup and recovery strategy.
+
+Never expose secrets in frontend code.
+
+Employees must not access other employees' restricted leads through direct API calls.
+
+==================================================
+23. DEMO DATA
+==================================================
+
+Create clearly labelled sample records for testing.
+
+Sample companies:
+- ABC Education.
+- Global Consultancy.
+- Smart Driving School.
+- Creative Academy.
+- Prime Business Solutions.
+
+Sample employees:
+- Admin User.
+- Manager User.
+- Asif.
+- Rahim.
+
+Sample services:
+- Website Development.
+- SEO.
+- Digital Marketing.
+- Video Editing.
+- Graphic Design.
+- Software Development.
+
+Create sample leads with different pipeline stages, services, follow-up dates and WhatsApp availability values.
+
+All demo records must be clearly identified as sample data.
+
+The dashboard reference image contains illustrative metrics. Do not treat those numbers as actual company records.
+
+==================================================
+24. DEVELOPMENT ORDER
+==================================================
+
+Implement in the following order.
+
+PHASE 1:
+- Application structure.
+- Brand design system.
+- Login.
+- Sidebar.
+- Top navigation.
+- Dashboard.
+
+PHASE 2:
+- Company management.
+- Lead management.
+- Add/Edit Lead.
+- Lead Profile.
+
+PHASE 3:
+- Activities.
+- WhatsApp availability.
+- Follow-up Center.
+- Calendar.
+
+PHASE 4:
+- Pipeline.
+- Team Management.
+- Role Permissions.
+
+PHASE 5:
+- Reports.
+- Analytics.
+- Import/Export.
+- Notifications.
+
+PHASE 6:
+- Backend integration.
+- PostgreSQL persistence.
+- Authentication.
+- Tenant isolation.
+- Automated testing.
+
+PHASE 7:
+- Production deployment preparation.
+- Security review.
+- Backup testing.
+- Final responsive testing.
+
+Do not stop after generating the dashboard.
+
+Complete all modules in a connected application.
+
+==================================================
+25. ACCEPTANCE TESTS
+==================================================
+
+Verify:
+
+1. Admin can create employees.
+2. Manager can view all leads.
+3. Employees only see assigned leads.
+4. Unauthorized API access is rejected.
+5. A company can have multiple leads.
+6. A lead can have multiple services.
+7. WP Nai maps to WhatsApp Not Available.
+8. WhatsApp availability is independent of lead status.
+9. Activities are saved without overwriting history.
+10. Follow-ups can be scheduled.
+11. Overdue follow-ups are calculated correctly.
+12. Follow-up completion does not close a lead.
+13. Won and Lost require appropriate information.
+14. Dashboard numbers match database records.
+15. Excel import preserves source data.
+16. Duplicate warnings work.
+17. BDT formatting works correctly.
+18. Data persists after refresh with production storage.
+19. Mobile navigation works.
+20. Tenant isolation works.
+
+==================================================
+26. FINAL PRODUCT REQUIREMENTS
+==================================================
+
+The final product must be:
+
+- Professionally designed.
+- Fully responsive.
+- Functionally connected.
+- Secure.
+- Maintainable.
+- Database-driven.
+- Multi-tenant-ready.
+- Suitable for daily agency operations.
+- Ready for future SaaS development.
+
+Prioritize functional correctness, data integrity and security over decorative features.
+
+Use the exact company branding and the uploaded dashboard screenshot as the visual foundation.
+
+Do not redesign the approved dashboard into another layout.
+
+Do not add the removed promotional sidebar panel.
+
+Do not confuse:
+- WhatsApp availability with lead status.
+- Interaction type with lead status.
+- Company records with sales opportunities.
+- Demo data with actual business records.
+
+If any feature requires an external service or unavailable infrastructure, clearly identify it and implement the appropriate integration boundary.
+
+START DEVELOPMENT NOW.
+
+Build the complete LeadFlow CRM application, following this specification in the stated order.
+
+PRODUCT: LEADFLOW CRM
+COMPANY: IT SOLUTION & SERVICE
+FOUNDER & CEO: SAIFUL ISLAM
+TAGLINE: YOUR GROWTH, OUR MISSION
+CURRENCY: BDT
+TIMEZONE: ASIA/DHAKA
+PRIMARY BRAND: DEEP NAVY + ELECTRIC BLUE + IVORY + MUTED GOLD
+INITIAL OBJECTIVE: INTERNAL CRM
+FUTURE OBJECTIVE: COMMERCIAL SAAS
